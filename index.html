@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATHLETIC SALÉ ANALYTICS – النسخة 1.1</title>
+  <title>ATHLETIC SALÉ ANALYTICS – النسخة 1.2 (تكتيك حي)</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -61,7 +61,7 @@
     .tab-btn:hover { background: rgba(255,255,255,0.2); }
     .tab-btn.active { background: var(--accent); border-color: var(--accent); box-shadow: 0 2px 8px rgba(225,29,72,0.4); }
 
-    main { max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+    main { max-width: 1240px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
     .section { display: none; animation: fadeIn 0.25s ease; }
     .section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -86,14 +86,13 @@
       gap: 0.5rem;
     }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.25rem; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
-    @media (max-width: 900px) {
-      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
     }
 
-    .form-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; align-items: center; }
     input, select, textarea {
       padding: 0.6rem 0.85rem;
       border: 1px solid var(--border);
@@ -106,12 +105,12 @@
     input:focus, select:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(22,70,138,0.12); }
 
     .btn {
-      padding: 0.6rem 1.1rem;
+      padding: 0.6rem 1.05rem;
       border: none;
       border-radius: 10px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       transition: 0.2s;
       display: inline-flex;
       align-items: center;
@@ -122,6 +121,7 @@
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-accent:hover { background: #be123c; }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-outline:hover { background: #f8fafc; }
     .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; border-radius: 8px; }
@@ -145,13 +145,13 @@
     /* Players selector chips */
     .lineup-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 0.5rem;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 0.45rem;
     }
     .player-chip {
       border: 2px solid var(--border);
       border-radius: 10px;
-      padding: 0.5rem;
+      padding: 0.45rem;
       cursor: pointer;
       text-align: center;
       background: #fff;
@@ -164,11 +164,11 @@
       border-color: var(--primary);
       box-shadow: 0 3px 8px rgba(11,44,89,0.25);
     }
-    .player-chip .num { font-size: 1.15rem; font-weight: 800; display: block; }
-    .player-chip .name { font-size: 0.78rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-chip .num { font-size: 1.05rem; font-weight: 800; display: block; }
+    .player-chip .name { font-size: 0.75rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Video area */
-    .video-box {
+    /* Video + Live Tactical Overlay */
+    .video-stage {
       background: #0f172a;
       border-radius: 12px;
       overflow: hidden;
@@ -178,16 +178,46 @@
       align-items: center;
       justify-content: center;
       color: #94a3b8;
+      touch-action: none;
     }
-    video { width: 100%; height: 100%; display: block; background: #000; }
-    .video-controls {
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+    .overlay-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      cursor: grab;
+      touch-action: none;
+    }
+    .overlay-canvas:active { cursor: grabbing; }
+    .overlay-canvas.hidden { display: none; }
+
+    .tactical-toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem;
       margin-top: 0.75rem;
       background: #f8fafc;
-      padding: 0.6rem;
+      padding: 0.65rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .video-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+      background: #f8fafc;
+      padding: 0.55rem;
       border-radius: 10px;
       border: 1px solid var(--border);
     }
@@ -246,6 +276,20 @@
       min-height: 1.2rem;
     }
 
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #e2e8f0;
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-pill input { width: 16px; height: 16px; margin: 0; cursor: pointer; }
+
     @media print {
       header, nav, .no-print { display: none !important; }
       body { background: #fff; }
@@ -262,12 +306,12 @@
     <div class="brand-badge">AS</div>
     <div>
       <h1>ATHLETIC SALÉ ANALYTICS</h1>
-      <p>النسخة 1.1 | نظام تحليل تحركات لاعبي جمعية أتلتيك سلا الرياضية</p>
+      <p>النسخة 1.2 | تحليل الفيديو + الخطط التكتيكية الحية وربط الخطوط</p>
     </div>
   </div>
   <nav>
     <button class="tab-btn active" data-tab="players">1. قسم اللاعبين</button>
-    <button class="tab-btn" data-tab="video">2. تحليل الفيديو</button>
+    <button class="tab-btn" data-tab="video">2. الفيديو والتكتيك الحي</button>
     <button class="tab-btn" data-tab="results">3. النتائج والمعطيات</button>
   </nav>
 </header>
@@ -294,7 +338,7 @@
         <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display:none;">إلغاء</button>
       </form>
       <p style="font-size:0.83rem; color:var(--muted);">
-        قم بتحديد <strong>11 لاعباً أساسياً</strong> للمباراة عبر خانة الاختيار في الجدول أدناه، ليظهروا تلقائياً في قسم تحليل الفيديو.
+        قم بتحديد <strong>11 لاعباً أساسياً</strong> للمباراة عبر خانة الاختيار في الجدول أدناه، ليظهروا تلقائياً داخل <strong>الخطط التكتيكية الحية</strong> وفي قسم تحليل الفيديو.
       </p>
       <p id="playerStatusMsg" class="status-msg"></p>
     </div>
@@ -321,34 +365,70 @@
     </div>
   </section>
 
-  <!-- 2. قسم تحليل الفيديو -->
+  <!-- 2. قسم الفيديو والتكتيك الحي -->
   <section id="video" class="section">
     <div class="card">
       <div class="card-title">
-        <span>إعداد المباراة ورفع الفيديو</span>
+        <span>إعداد المباراة ومصدر التصوير</span>
         <span class="badge badge-red">خاص بفريق أتلتيك سلا</span>
       </div>
-      <div class="form-row">
-        <input type="text" id="matchOpponent" placeholder="اسم الفريق المنافس (مثال: رامي فوت)" style="flex:1; min-width:180px;" />
-        <input type="date" id="matchDate" style="width:160px;" />
-        <input type="text" id="matchScore" placeholder="النتيجة (مثال: 2-1)" style="width:130px;" />
+      <div class="form-row" style="margin-bottom:0;">
+        <input type="text" id="matchOpponent" placeholder="اسم الفريق المنافس (مثال: رامي فوت)" style="flex:1; min-width:170px;" />
+        <input type="date" id="matchDate" style="width:155px;" />
+        <input type="text" id="matchScore" placeholder="النتيجة (مثال: 2-1)" style="width:125px;" />
         <label class="btn btn-accent" style="cursor:pointer;">
           📹 رفع فيديو المباراة
           <input type="file" id="videoInput" accept="video/*" style="display:none;" />
         </label>
+        <button type="button" class="btn btn-primary" id="cameraBtn" onclick="toggleCamera()">📷 تشغيل الكاميرا الحية</button>
       </div>
     </div>
 
     <div class="grid-2">
-      <!-- الفيديو -->
+      <!-- الفيديو مع طبقة الخطط والخطوط -->
       <div class="card">
         <div class="card-title">
-          <span>معاينة الفيديو</span>
+          <span>الفيديو / الكاميرا + الطبقة التكتيكية الحية</span>
           <span class="time-pill" id="currentTimeDisplay">00:00</span>
         </div>
-        <div class="video-box">
-          <video id="matchVideo" controls></video>
+
+        <div class="video-stage" id="videoStage">
+          <video id="matchVideo" controls playsinline muted></video>
+          <canvas id="tacticalOverlay" class="overlay-canvas"></canvas>
         </div>
+
+        <!-- شريط الخطط التكتيكية وربط الخطوط -->
+        <div class="tactical-toolbar">
+          <label style="font-size:0.84rem; font-weight:700; color:var(--primary);">الخطة:</label>
+          <select id="formationSelect" onchange="applyFormation(this.value)" style="padding:0.35rem 0.6rem; font-size:0.85rem; font-weight:700;">
+            <option value="4-3-3" selected>4-3-3 (هجومية)</option>
+            <option value="4-4-2">4-4-2 (متوازنة)</option>
+            <option value="4-2-3-1">4-2-3-1 (حديثة)</option>
+            <option value="3-5-2">3-5-2 (وسط كثيف)</option>
+            <option value="3-4-3">3-4-3 (ضغط عالي)</option>
+            <option value="5-3-2">5-3-2 (دفاعية)</option>
+            <option value="4-1-4-1">4-1-4-1 (تنظيم دفاعي)</option>
+            <option value="4-5-1">4-5-1 (مرتدات)</option>
+            <option value="4-3-2-1">4-3-2-1 (شجرة الكريسماس)</option>
+          </select>
+
+          <label class="toggle-pill">
+            <input type="checkbox" id="toggleOverlay" checked onchange="toggleTacticalOverlay()" />
+            إظهار الخطة
+          </label>
+          <label class="toggle-pill">
+            <input type="checkbox" id="toggleLines" checked onchange="drawTacticalOverlay()" />
+            ربط الخطوط
+          </label>
+          <label class="toggle-pill">
+            <input type="checkbox" id="toggleNames" onchange="drawTacticalOverlay()" />
+            الأسماء
+          </label>
+
+          <button type="button" class="btn btn-outline btn-sm" onclick="applyFormation(document.getElementById('formationSelect').value)">🔄 إعادة الترتيب</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="saveTacticalSnapshot()">📸 لقطة تكتيكية</button>
+        </div>
+
         <div class="video-controls">
           <button type="button" class="btn btn-outline btn-sm" onclick="seekVideo(-5)">⏪ -5 ث</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="togglePlay()">⏯ تشغيل / إيقاف</button>
@@ -359,7 +439,9 @@
             <option value="1.5">1.5x سريع</option>
             <option value="2">2x</option>
           </select>
+          <span style="font-size:0.78rem; color:var(--muted);">💡 اسحب أي لاعب بإصبعك فوق الفيديو لتحريكه وتحديث الخطوط لحظياً</span>
         </div>
+        <p id="tacticalMsg" class="status-msg"></p>
       </div>
 
       <!-- تسجيل التحركات -->
@@ -367,12 +449,12 @@
         <div class="card-title">
           <span>1) اختر اللاعب (الـ 11 الأساسيون)</span>
         </div>
-        <div id="activeLineupContainer" class="lineup-grid" style="margin-bottom:1rem;"></div>
+        <div id="activeLineupContainer" class="lineup-grid" style="margin-bottom:0.85rem;"></div>
 
-        <div class="card-title" style="margin-bottom:0.5rem;">
+        <div class="card-title" style="margin-bottom:0.4rem;">
           <span>2) نوع التحرك / الحدث</span>
         </div>
-        <div class="form-row" style="margin-bottom:0.75rem;">
+        <div class="form-row" style="margin-bottom:0.65rem;">
           <select id="eventType" style="flex:1;">
             <option value="تمريرة ناجحة">تمريرة ناجحة</option>
             <option value="تمريرة مفتاحية">تمريرة مفتاحية / عرضية</option>
@@ -386,8 +468,8 @@
           <input type="text" id="eventNote" placeholder="ملاحظة سريعة (اختياري)" style="flex:1;" />
         </div>
 
-        <div class="card-title" style="margin-bottom:0.4rem;">
-          <span>3) انقر على مكان اللاعب في الملعب للتسجيل الفوري</span>
+        <div class="card-title" style="margin-bottom:0.35rem;">
+          <span>3) انقر على الملعب لتسجيل الإحداثيات</span>
         </div>
         <div class="pitch-wrap">
           <canvas id="inputPitch" class="pitch-canvas" width="520" height="330"></canvas>
@@ -485,6 +567,137 @@
     { id: 13, name: "رضا الكتاني", number: 14, pos: "وسط ميدان", starter: false }
   ];
 
+  // 9 خطط تكتيكية متعددة مع إحداثيات (x, y) بنسبة مئوية وروابط الخطوط (lines)
+  const FORMATIONS = {
+    "4-3-3": {
+      coords: [
+        [0.08, 0.50], // GK
+        [0.25, 0.16], [0.23, 0.39], [0.23, 0.61], [0.25, 0.84], // DEF (4)
+        [0.48, 0.25], [0.45, 0.50], [0.48, 0.75], // MID (3)
+        [0.74, 0.20], [0.78, 0.50], [0.74, 0.80]  // FWD (3)
+      ],
+      lines: [
+        [1,2],[2,3],[3,4],
+        [5,6],[6,7],
+        [8,9],[9,10],
+        [2,6],[3,6],[6,9]
+      ]
+    },
+    "4-4-2": {
+      coords: [
+        [0.08, 0.50],
+        [0.25, 0.16], [0.23, 0.39], [0.23, 0.61], [0.25, 0.84],
+        [0.50, 0.16], [0.48, 0.39], [0.48, 0.61], [0.50, 0.84],
+        [0.75, 0.37], [0.75, 0.63]
+      ],
+      lines: [
+        [1,2],[2,3],[3,4],
+        [5,6],[6,7],[7,8],
+        [9,10],
+        [6,9],[7,10]
+      ]
+    },
+    "4-2-3-1": {
+      coords: [
+        [0.08, 0.50],
+        [0.24, 0.15], [0.22, 0.38], [0.22, 0.62], [0.24, 0.85],
+        [0.41, 0.36], [0.41, 0.64],
+        [0.60, 0.22], [0.62, 0.50], [0.60, 0.78],
+        [0.80, 0.50]
+      ],
+      lines: [
+        [1,2],[2,3],[3,4],
+        [5,6],
+        [7,8],[8,9],
+        [5,8],[6,8],[8,10]
+      ]
+    },
+    "3-5-2": {
+      coords: [
+        [0.08, 0.50],
+        [0.23, 0.26], [0.21, 0.50], [0.23, 0.74],
+        [0.48, 0.12], [0.44, 0.33], [0.42, 0.50], [0.44, 0.67], [0.48, 0.88],
+        [0.75, 0.37], [0.75, 0.63]
+      ],
+      lines: [
+        [1,2],[2,3],
+        [4,5],[5,6],[6,7],[7,8],
+        [9,10],
+        [2,6],[6,9],[6,10]
+      ]
+    },
+    "3-4-3": {
+      coords: [
+        [0.08, 0.50],
+        [0.24, 0.25], [0.22, 0.50], [0.24, 0.75],
+        [0.50, 0.16], [0.48, 0.39], [0.48, 0.61], [0.50, 0.84],
+        [0.74, 0.20], [0.78, 0.50], [0.74, 0.80]
+      ],
+      lines: [
+        [1,2],[2,3],
+        [4,5],[5,6],[6,7],
+        [8,9],[9,10],
+        [2,5],[2,6],[5,9],[6,9]
+      ]
+    },
+    "5-3-2": {
+      coords: [
+        [0.08, 0.50],
+        [0.27, 0.12], [0.22, 0.31], [0.20, 0.50], [0.22, 0.69], [0.27, 0.88],
+        [0.48, 0.28], [0.46, 0.50], [0.48, 0.72],
+        [0.74, 0.37], [0.74, 0.63]
+      ],
+      lines: [
+        [1,2],[2,3],[3,4],[4,5],
+        [6,7],[7,8],
+        [9,10],
+        [3,7],[7,9],[7,10]
+      ]
+    },
+    "4-1-4-1": {
+      coords: [
+        [0.08, 0.50],
+        [0.23, 0.16], [0.21, 0.39], [0.21, 0.61], [0.23, 0.84],
+        [0.38, 0.50],
+        [0.56, 0.16], [0.54, 0.39], [0.54, 0.61], [0.56, 0.84],
+        [0.79, 0.50]
+      ],
+      lines: [
+        [1,2],[2,3],[3,4],
+        [6,7],[7,8],[8,9],
+        [2,5],[3,5],[5,7],[5,8],[7,10],[8,10]
+      ]
+    },
+    "4-5-1": {
+      coords: [
+        [0.08, 0.50],
+        [0.24, 0.15], [0.22, 0.38], [0.22, 0.62], [0.24, 0.85],
+        [0.49, 0.12], [0.47, 0.31], [0.45, 0.50], [0.47, 0.69], [0.49, 0.88],
+        [0.78, 0.50]
+      ],
+      lines: [
+        [1,2],[2,3],[3,4],
+        [5,6],[6,7],[7,8],[8,9],
+        [2,7],[3,7],[7,10]
+      ]
+    },
+    "4-3-2-1": {
+      coords: [
+        [0.08, 0.50],
+        [0.24, 0.16], [0.22, 0.39], [0.22, 0.61], [0.24, 0.84],
+        [0.44, 0.25], [0.42, 0.50], [0.44, 0.75],
+        [0.62, 0.35], [0.62, 0.65],
+        [0.80, 0.50]
+      ],
+      lines: [
+        [1,2],[2,3],[3,4],
+        [5,6],[6,7],
+        [8,9],
+        [8,10],[9,10],[6,8],[6,9]
+      ]
+    }
+  };
+
   function loadStorage(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -497,6 +710,9 @@
   let players = loadStorage('asa_players', DEFAULT_PLAYERS);
   let events = loadStorage('asa_events', []);
   let selectedPlayerId = null;
+  let tacticalNodes = [];
+  let draggingNodeIdx = -1;
+  let cameraStream = null;
 
   function saveState() {
     try {
@@ -515,7 +731,13 @@
       btn.classList.add('active');
       const id = btn.dataset.tab;
       document.getElementById(id).classList.add('active');
-      if (id === 'video') { renderLineup(); drawPitch(document.getElementById('inputPitch')); }
+      if (id === 'video') {
+        renderLineup();
+        drawPitch(document.getElementById('inputPitch'));
+        resizeOverlayCanvas();
+        if (!tacticalNodes.length) applyFormation(document.getElementById('formationSelect').value);
+        else drawTacticalOverlay();
+      }
       if (id === 'results') { renderResults(); }
     });
   });
@@ -618,14 +840,50 @@
       `).join('');
   }
 
-  // Video Controls
+  // Video & Camera Controls
   const video = document.getElementById('matchVideo');
+  const overlayCanvas = document.getElementById('tacticalOverlay');
+  const overlayCtx = overlayCanvas.getContext('2d');
+
   document.getElementById('videoInput').addEventListener('change', e => {
     const file = e.target.files[0];
     if (file) {
+      stopCamera();
+      video.srcObject = null;
       video.src = URL.createObjectURL(file);
+      video.muted = false;
     }
   });
+
+  async function toggleCamera() {
+    const btn = document.getElementById('cameraBtn');
+    if (cameraStream) {
+      stopCamera();
+      btn.textContent = '📷 تشغيل الكاميرا الحية';
+      return;
+    }
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+        audio: false
+      });
+      video.src = '';
+      video.srcObject = cameraStream;
+      video.muted = true;
+      await video.play();
+      btn.textContent = '⏹ إيقاف الكاميرا';
+      document.getElementById('tacticalMsg').textContent = '✅ الكاميرا الحية مفعّلة — يمكنك تحريك نقاط الخطة وربط الخطوط مباشرة فوق التصوير.';
+    } catch (err) {
+      alert('تعذر تشغيل الكاميرا. تأكد من السماح بالوصول للكاميرا في المتصفح (Chrome) عبر رابط HTTPS.');
+    }
+  }
+
+  function stopCamera() {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(t => t.stop());
+      cameraStream = null;
+    }
+  }
 
   function formatTime(sec) {
     if (!sec || isNaN(sec)) return '00:00';
@@ -659,13 +917,193 @@
     renderLineup();
   }
 
+  // Live Tactical Overlay Logic
+  function resizeOverlayCanvas() {
+    const stage = document.getElementById('videoStage');
+    const rect = stage.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      overlayCanvas.width = rect.width;
+      overlayCanvas.height = rect.height;
+    }
+  }
+  window.addEventListener('resize', () => {
+    resizeOverlayCanvas();
+    drawTacticalOverlay();
+  });
+
+  function applyFormation(name) {
+    const f = FORMATIONS[name] || FORMATIONS['4-3-3'];
+    const starters = players.filter(p => p.starter);
+    tacticalNodes = f.coords.map((pt, i) => {
+      const p = starters[i];
+      return {
+        x: pt[0],
+        y: pt[1],
+        num: p ? p.number : (i + 1),
+        name: p ? p.name : `لاعب ${i + 1}`,
+        isGK: i === 0
+      };
+    });
+    resizeOverlayCanvas();
+    drawTacticalOverlay();
+  }
+
+  function toggleTacticalOverlay() {
+    const show = document.getElementById('toggleOverlay').checked;
+    overlayCanvas.classList.toggle('hidden', !show);
+    if (show) { resizeOverlayCanvas(); drawTacticalOverlay(); }
+  }
+
+  function drawTacticalOverlay() {
+    const w = overlayCanvas.width;
+    const h = overlayCanvas.height;
+    if (!w || !h) return;
+    overlayCtx.clearRect(0, 0, w, h);
+
+    if (!document.getElementById('toggleOverlay').checked) return;
+
+    const formationName = document.getElementById('formationSelect').value;
+    const f = FORMATIONS[formationName] || FORMATIONS['4-3-3'];
+    const showLines = document.getElementById('toggleLines').checked;
+    const showNames = document.getElementById('toggleNames').checked;
+
+    // 1. Draw connecting tactical lines
+    if (showLines && tacticalNodes.length === 11) {
+      overlayCtx.save();
+      overlayCtx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      overlayCtx.lineWidth = 2.5;
+      overlayCtx.setLineDash([8, 6]);
+      f.lines.forEach(([a, b]) => {
+        const na = tacticalNodes[a];
+        const nb = tacticalNodes[b];
+        if (!na || !nb) return;
+        overlayCtx.beginPath();
+        overlayCtx.moveTo(na.x * w, na.y * h);
+        overlayCtx.lineTo(nb.x * w, nb.y * h);
+        overlayCtx.stroke();
+      });
+      overlayCtx.restore();
+    }
+
+    // 2. Draw player nodes
+    const radius = Math.max(13, Math.min(18, w * 0.025));
+    tacticalNodes.forEach((n, idx) => {
+      const cx = n.x * w;
+      const cy = n.y * h;
+
+      // Halo glow
+      overlayCtx.beginPath();
+      overlayCtx.arc(cx, cy, radius + 3, 0, Math.PI * 2);
+      overlayCtx.fillStyle = n.isGK ? 'rgba(217, 119, 6, 0.35)' : 'rgba(225, 29, 72, 0.35)';
+      overlayCtx.fill();
+
+      // Main circle
+      overlayCtx.beginPath();
+      overlayCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      overlayCtx.fillStyle = n.isGK ? '#d97706' : (idx === draggingNodeIdx ? '#16a34a' : '#0b2c59');
+      overlayCtx.fill();
+      overlayCtx.lineWidth = 2.5;
+      overlayCtx.strokeStyle = '#ffffff';
+      overlayCtx.stroke();
+
+      // Jersey number
+      overlayCtx.fillStyle = '#ffffff';
+      overlayCtx.font = `bold ${Math.round(radius * 0.9)}px Cairo, sans-serif`;
+      overlayCtx.textAlign = 'center';
+      overlayCtx.textBaseline = 'middle';
+      overlayCtx.fillText(n.num, cx, cy + 1);
+
+      // Player name tag
+      if (showNames) {
+        const label = n.name.split(' ')[0];
+        overlayCtx.font = 'bold 11px Cairo, sans-serif';
+        const tw = overlayCtx.measureText(label).width + 10;
+        overlayCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        overlayCtx.fillRect(cx - tw / 2, cy + radius + 3, tw, 17);
+        overlayCtx.fillStyle = '#ffffff';
+        overlayCtx.fillText(label, cx, cy + radius + 12);
+      }
+    });
+  }
+
+  // Pointer drag events (mouse + touch)
+  function getCanvasPos(e) {
+    const rect = overlayCanvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) / rect.width,
+      y: (clientY - rect.top) / rect.height
+    };
+  }
+
+  function startDrag(e) {
+    if (!document.getElementById('toggleOverlay').checked) return;
+    const pos = getCanvasPos(e);
+    const hitRadius = 0.06;
+    let found = -1;
+    tacticalNodes.forEach((n, i) => {
+      const dist = Math.hypot(n.x - pos.x, n.y - pos.y);
+      if (dist < hitRadius) found = i;
+    });
+    if (found > -1) {
+      draggingNodeIdx = found;
+      e.preventDefault();
+      drawTacticalOverlay();
+    }
+  }
+
+  function moveDrag(e) {
+    if (draggingNodeIdx === -1) return;
+    e.preventDefault();
+    const pos = getCanvasPos(e);
+    tacticalNodes[draggingNodeIdx].x = Math.max(0.03, Math.min(0.97, pos.x));
+    tacticalNodes[draggingNodeIdx].y = Math.max(0.04, Math.min(0.96, pos.y));
+    drawTacticalOverlay();
+  }
+
+  function endDrag() {
+    if (draggingNodeIdx !== -1) {
+      draggingNodeIdx = -1;
+      drawTacticalOverlay();
+    }
+  }
+
+  overlayCanvas.addEventListener('mousedown', startDrag);
+  overlayCanvas.addEventListener('mousemove', moveDrag);
+  window.addEventListener('mouseup', endDrag);
+  overlayCanvas.addEventListener('touchstart', startDrag, { passive: false });
+  overlayCanvas.addEventListener('touchmove', moveDrag, { passive: false });
+  window.addEventListener('touchend', endDrag);
+
+  function saveTacticalSnapshot() {
+    const w = overlayCanvas.width || 640;
+    const h = overlayCanvas.height || 360;
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    const ctx = out.getContext('2d');
+    try {
+      if (video.readyState >= 2) ctx.drawImage(video, 0, 0, w, h);
+      else { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h); }
+    } catch (e) {
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+    }
+    ctx.drawImage(overlayCanvas, 0, 0, w, h);
+
+    const a = document.createElement('a');
+    a.href = out.toDataURL('image/png');
+    a.download = `tactic_${document.getElementById('formationSelect').value}_${Date.now()}.png`;
+    a.click();
+    document.getElementById('tacticalMsg').textContent = '📸 تم حفظ صورة اللقطة التكتيكية بنجاح!';
+  }
+
   // Pitch Drawing
   function drawPitch(canvas) {
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    // Grass stripes
     const stripes = 10;
     for (let i = 0; i < stripes; i++) {
       ctx.fillStyle = i % 2 === 0 ? '#1b8a42' : '#167a39';
@@ -684,7 +1122,6 @@
     ctx.arc(w / 2, h / 2, 42, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Penalty boxes
     ctx.strokeRect(12, h / 2 - 75, 72, 150);
     ctx.strokeRect(w - 84, h / 2 - 75, 72, 150);
     ctx.strokeRect(12, h / 2 - 36, 26, 72);
@@ -744,13 +1181,11 @@
     const filtered = currentFilter === 'ALL' ? events : events.filter(ev => ev.playerId == currentFilter);
     document.getElementById('heatmapSubtitle').textContent = currentFilter === 'ALL' ? 'كامل الفريق' : filterSelect.options[filterSelect.selectedIndex]?.text || '';
 
-    // KPIs
     document.getElementById('kpiTotal').textContent = events.length;
     document.getElementById('kpiPasses').textContent = events.filter(e => e.type.includes('تمريرة')).length;
     document.getElementById('kpiShots').textContent = events.filter(e => e.type === 'تسديدة' || e.type === 'هدف').length;
     document.getElementById('kpiRecoveries').textContent = events.filter(e => e.type === 'استرجاع كرة').length;
 
-    // Heatmap
     const hmCanvas = document.getElementById('heatmapPitch');
     drawPitch(hmCanvas);
     const ctx = hmCanvas.getContext('2d');
@@ -767,10 +1202,9 @@
       ctx.fill();
     });
 
-    // Events list
     const list = document.getElementById('eventsList');
     if (!filtered.length) {
-      list.innerHTML = `<p style="padding:1rem; color:var(--muted); text-align:center;">لا توجد لقطات مسجلة بعد. انتقل إلى قسم "تحليل الفيديو" وانقر على الملعب.</p>`;
+      list.innerHTML = `<p style="padding:1rem; color:var(--muted); text-align:center;">لا توجد لقطات مسجلة بعد. انتقل إلى قسم "الفيديو والتكتيك الحي" وانقر على الملعب.</p>`;
     } else {
       list.innerHTML = [...filtered].reverse().map(ev => `
         <div class="event-item" onclick="jumpToEvent(${ev.time})">
@@ -783,7 +1217,6 @@
       `).join('');
     }
 
-    // Report header & table
     const opp = document.getElementById('matchOpponent').value || 'منافس غير محدد';
     const dt = document.getElementById('matchDate').value || new Date().toISOString().slice(0,10);
     const score = document.getElementById('matchScore').value || '-';
