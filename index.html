@@ -238,6 +238,14 @@
       font-family: monospace;
     }
 
+    .status-msg {
+      margin-top: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--success);
+      min-height: 1.2rem;
+    }
+
     @media print {
       header, nav, .no-print { display: none !important; }
       body { background: #fff; }
@@ -288,6 +296,7 @@
       <p style="font-size:0.83rem; color:var(--muted);">
         قم بتحديد <strong>11 لاعباً أساسياً</strong> للمباراة عبر خانة الاختيار في الجدول أدناه، ليظهروا تلقائياً في قسم تحليل الفيديو.
       </p>
+      <p id="playerStatusMsg" class="status-msg"></p>
     </div>
 
     <div class="card">
@@ -383,7 +392,7 @@
         <div class="pitch-wrap">
           <canvas id="inputPitch" class="pitch-canvas" width="520" height="330"></canvas>
         </div>
-        <p id="lastLoggedMsg" style="font-size:0.82rem; color:var(--success); font-weight:700; margin-top:0.5rem; min-height:1.2rem;"></p>
+        <p id="lastLoggedMsg" class="status-msg"></p>
       </div>
     </div>
   </section>
@@ -476,13 +485,26 @@
     { id: 13, name: "رضا الكتاني", number: 14, pos: "وسط ميدان", starter: false }
   ];
 
-  let players = JSON.parse(localStorage.getItem('asa_players')) || DEFAULT_PLAYERS;
-  let events = JSON.parse(localStorage.getItem('asa_events')) || [];
+  function loadStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  let players = loadStorage('asa_players', DEFAULT_PLAYERS);
+  let events = loadStorage('asa_events', []);
   let selectedPlayerId = null;
 
   function saveState() {
-    localStorage.setItem('asa_players', JSON.stringify(players));
-    localStorage.setItem('asa_events', JSON.stringify(events));
+    try {
+      localStorage.setItem('asa_players', JSON.stringify(players));
+      localStorage.setItem('asa_events', JSON.stringify(events));
+    } catch (e) {
+      console.warn('تعذر الحفظ في LocalStorage:', e);
+    }
   }
 
   // Tabs
@@ -500,12 +522,24 @@
 
   // Players CRUD
   const playerForm = document.getElementById('playerForm');
+  const playerStatusMsg = document.getElementById('playerStatusMsg');
+
+  function showPlayerMsg(text) {
+    playerStatusMsg.textContent = text;
+    setTimeout(() => { if (playerStatusMsg.textContent === text) playerStatusMsg.textContent = ''; }, 3500);
+  }
+
   playerForm.addEventListener('submit', e => {
     e.preventDefault();
     const editId = document.getElementById('editPlayerId').value;
     const name = document.getElementById('playerName').value.trim();
-    const number = parseInt(document.getElementById('playerNumber').value);
+    const number = parseInt(document.getElementById('playerNumber').value, 10);
     const pos = document.getElementById('playerPosition').value;
+
+    if (!name || isNaN(number)) {
+      alert('المرجو إدخال اسم اللاعب ورقم القميص بشكل صحيح.');
+      return;
+    }
 
     if (editId) {
       const idx = players.findIndex(p => p.id == editId);
@@ -513,9 +547,11 @@
       document.getElementById('editPlayerId').value = '';
       document.getElementById('savePlayerBtn').textContent = '+ إضافة اللاعب';
       document.getElementById('cancelEditBtn').style.display = 'none';
+      showPlayerMsg('✅ تم تعديل بيانات اللاعب: ' + name);
     } else {
       const startersCount = players.filter(p => p.starter).length;
       players.push({ id: Date.now(), name, number, pos, starter: startersCount < 11 });
+      showPlayerMsg('✅ تم تسجيل اللاعب بنجاح: ' + name + ' (#' + number + ')');
     }
     playerForm.reset();
     saveState();
@@ -557,6 +593,7 @@
     players = players.filter(p => p.id !== id);
     saveState();
     renderPlayers();
+    showPlayerMsg('🗑 تم حذف اللاعب من اللائحة.');
   }
 
   function renderPlayers() {
@@ -565,7 +602,7 @@
     document.getElementById('selectedCountBadge').textContent = `الأساسيون: ${starters} / 11`;
     document.getElementById('totalPlayersBadge').textContent = `المجموع: ${players.length}`;
 
-    tbody.innerHTML = players
+    tbody.innerHTML = [...players]
       .sort((a,b) => a.number - b.number)
       .map(p => `
         <tr>
@@ -785,8 +822,7 @@
   function exportCSV() {
     const headers = ['الوقت', 'رقم اللاعب', 'اسم اللاعب', 'الحدث', 'ملاحظة', 'X', 'Y'];
     const rows = events.map(e => [formatTime(e.time), e.playerNum, e.playerName, e.type, e.note || '', e.x.toFixed(2), e.y.toFixed(2)]);
-    const csv = '﻿' + [headers, ...rows].map(r => r.join(',')).join('
-');
+    const csv = '\uFEFF' + [headers, ...rows].map(r => r.join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
