@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATHLETIC SALÉ ANALYTICS – النسخة 1.1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0b2c59;
+      --primary-light: #16468a;
+      --accent: #e11d48;
+      --accent-soft: #ffe4e6;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #071b38 100%);
+      color: #fff;
+      padding: 1rem 1.5rem;
+      border-bottom: 4px solid var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-badge {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: #fff; color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.1rem;
+      border: 2px solid var(--accent);
+    }
+    .brand h1 { font-size: 1.2rem; font-weight: 800; letter-spacing: 0.5px; }
+    .brand p { font-size: 0.8rem; color: #cbd5e1; }
+
+    nav { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .tab-btn {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.2); }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); box-shadow: 0 2px 8px rgba(225,29,72,0.4); }
+
+    main { max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+      margin-bottom: 1.25rem;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .form-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+    input, select, textarea {
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: 0.2s;
+      background: #fff;
+    }
+    input:focus, select:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(22,70,138,0.12); }
+
+    .btn {
+      padding: 0.6rem 1.1rem;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #be123c; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; border-radius: 8px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.7rem 0.6rem; text-align: right; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--primary); font-weight: 700; }
+    tr:hover td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-red { background: var(--accent-soft); color: #be123c; }
+    .badge-green { background: #dcfce7; color: #166534; }
+
+    /* Players selector chips */
+    .lineup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.5rem;
+    }
+    .player-chip {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem;
+      cursor: pointer;
+      text-align: center;
+      background: #fff;
+      transition: 0.15s;
+    }
+    .player-chip:hover { border-color: var(--primary-light); }
+    .player-chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 8px rgba(11,44,89,0.25);
+    }
+    .player-chip .num { font-size: 1.15rem; font-weight: 800; display: block; }
+    .player-chip .name { font-size: 0.78rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Video area */
+    .video-box {
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+    }
+    video { width: 100%; height: 100%; display: block; background: #000; }
+    .video-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      background: #f8fafc;
+      padding: 0.6rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    /* Mini Pitch */
+    .pitch-wrap { text-align: center; }
+    canvas.pitch-canvas {
+      width: 100%;
+      max-width: 560px;
+      border-radius: 12px;
+      cursor: crosshair;
+      border: 3px solid #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    /* KPIs */
+    .kpi {
+      background: linear-gradient(135deg, #fff 0%, #f8fafc 100%);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .kpi.accent { border-right-color: var(--accent); }
+    .kpi.green { border-right-color: var(--success); }
+    .kpi.orange { border-right-color: var(--warning); }
+    .kpi .label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .kpi .val { font-size: 1.65rem; font-weight: 800; color: var(--text); margin-top: 0.25rem; }
+
+    .event-list { max-height: 320px; overflow-y: auto; }
+    .event-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .event-item:hover { background: #f1f5f9; }
+    .time-pill {
+      background: var(--primary);
+      color: #fff;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      font-family: monospace;
+    }
+
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: #fff; }
+      .section { display: none !important; }
+      #results { display: block !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">AS</div>
+    <div>
+      <h1>ATHLETIC SALÉ ANALYTICS</h1>
+      <p>النسخة 1.1 | نظام تحليل تحركات لاعبي جمعية أتلتيك سلا الرياضية</p>
+    </div>
+  </div>
+  <nav>
+    <button class="tab-btn active" data-tab="players">1. قسم اللاعبين</button>
+    <button class="tab-btn" data-tab="video">2. تحليل الفيديو</button>
+    <button class="tab-btn" data-tab="results">3. النتائج والمعطيات</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. قسم اللاعبين -->
+  <section id="players" class="section active">
+    <div class="card">
+      <div class="card-title">
+        <span>تسجيل / تعديل لاعب</span>
+        <span class="badge badge-blue" id="selectedCountBadge">الأساسيون: 0 / 11</span>
+      </div>
+      <form id="playerForm" class="form-row">
+        <input type="hidden" id="editPlayerId" />
+        <input type="text" id="playerName" placeholder="الاسم الكامل للاعب" required style="flex:2; min-width:180px;" />
+        <input type="number" id="playerNumber" placeholder="رقم القميص" min="1" max="99" required style="width:110px;" />
+        <select id="playerPosition" style="flex:1; min-width:140px;">
+          <option value="حارس مرمى">حارس مرمى</option>
+          <option value="مدافع">مدافع</option>
+          <option value="وسط ميدان" selected>وسط ميدان</option>
+          <option value="مهاجم">مهاجم</option>
+        </select>
+        <button type="submit" class="btn btn-primary" id="savePlayerBtn">+ إضافة اللاعب</button>
+        <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display:none;">إلغاء</button>
+      </form>
+      <p style="font-size:0.83rem; color:var(--muted);">
+        قم بتحديد <strong>11 لاعباً أساسياً</strong> للمباراة عبر خانة الاختيار في الجدول أدناه، ليظهروا تلقائياً في قسم تحليل الفيديو.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>لائحة لاعبي جمعية أتلتيك سلا الرياضية</span>
+        <span class="badge badge-green" id="totalPlayersBadge">المجموع: 0</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>أساسي (11)</th>
+              <th>الرقم</th>
+              <th>الاسم الكامل</th>
+              <th>المركز</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="playersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. قسم تحليل الفيديو -->
+  <section id="video" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>إعداد المباراة ورفع الفيديو</span>
+        <span class="badge badge-red">خاص بفريق أتلتيك سلا</span>
+      </div>
+      <div class="form-row">
+        <input type="text" id="matchOpponent" placeholder="اسم الفريق المنافس (مثال: رامي فوت)" style="flex:1; min-width:180px;" />
+        <input type="date" id="matchDate" style="width:160px;" />
+        <input type="text" id="matchScore" placeholder="النتيجة (مثال: 2-1)" style="width:130px;" />
+        <label class="btn btn-accent" style="cursor:pointer;">
+          📹 رفع فيديو المباراة
+          <input type="file" id="videoInput" accept="video/*" style="display:none;" />
+        </label>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- الفيديو -->
+      <div class="card">
+        <div class="card-title">
+          <span>معاينة الفيديو</span>
+          <span class="time-pill" id="currentTimeDisplay">00:00</span>
+        </div>
+        <div class="video-box">
+          <video id="matchVideo" controls></video>
+        </div>
+        <div class="video-controls">
+          <button type="button" class="btn btn-outline btn-sm" onclick="seekVideo(-5)">⏪ -5 ث</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="togglePlay()">⏯ تشغيل / إيقاف</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="seekVideo(5)">+5 ث ⏩</button>
+          <select id="playbackRate" onchange="changeSpeed(this.value)" style="padding:0.3rem; font-size:0.8rem;">
+            <option value="0.5">0.5x بطيء</option>
+            <option value="1" selected>1x عادي</option>
+            <option value="1.5">1.5x سريع</option>
+            <option value="2">2x</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- تسجيل التحركات -->
+      <div class="card">
+        <div class="card-title">
+          <span>1) اختر اللاعب (الـ 11 الأساسيون)</span>
+        </div>
+        <div id="activeLineupContainer" class="lineup-grid" style="margin-bottom:1rem;"></div>
+
+        <div class="card-title" style="margin-bottom:0.5rem;">
+          <span>2) نوع التحرك / الحدث</span>
+        </div>
+        <div class="form-row" style="margin-bottom:0.75rem;">
+          <select id="eventType" style="flex:1;">
+            <option value="تمريرة ناجحة">تمريرة ناجحة</option>
+            <option value="تمريرة مفتاحية">تمريرة مفتاحية / عرضية</option>
+            <option value="انطلاقة / تحرك">انطلاقة / تحرك بدون كرة</option>
+            <option value="تسديدة">تسديدة على المرمى</option>
+            <option value="هدف">هدف ⚽</option>
+            <option value="استرجاع كرة">استرجاع كرة / افتكاك</option>
+            <option value="فقدان كرة">فقدان كرة</option>
+            <option value="خطأ">خطأ / ركلة حرة</option>
+          </select>
+          <input type="text" id="eventNote" placeholder="ملاحظة سريعة (اختياري)" style="flex:1;" />
+        </div>
+
+        <div class="card-title" style="margin-bottom:0.4rem;">
+          <span>3) انقر على مكان اللاعب في الملعب للتسجيل الفوري</span>
+        </div>
+        <div class="pitch-wrap">
+          <canvas id="inputPitch" class="pitch-canvas" width="520" height="330"></canvas>
+        </div>
+        <p id="lastLoggedMsg" style="font-size:0.82rem; color:var(--success); font-weight:700; margin-top:0.5rem; min-height:1.2rem;"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. قسم النتائج والمعطيات -->
+  <section id="results" class="section">
+    <div class="card no-print">
+      <div class="card-title">
+        <span>خيارات التقرير والتصدير</span>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="window.print()">🖨 طباعة التقرير</button>
+          <button class="btn btn-success btn-sm" onclick="exportCSV()">📥 تصدير CSV</button>
+          <button class="btn btn-outline btn-sm" onclick="clearEvents()">🗑 مسح تحليلات المباراة</button>
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:0;">
+        <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.9rem;">
+          تصفية الخريطة الحرارية حسب اللاعب:
+          <select id="heatmapFilter" onchange="renderResults()">
+            <option value="ALL">جميع لاعبي أتلتيك سلا</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:1.25rem;">
+      <div class="kpi"><div class="label">إجمالي التحركات واللقطات</div><div class="val" id="kpiTotal">0</div></div>
+      <div class="kpi green"><div class="label">التمريرات الناجحة والمفتاحية</div><div class="val" id="kpiPasses">0</div></div>
+      <div class="kpi accent"><div class="label">التسديدات والأهداف</div><div class="val" id="kpiShots">0</div></div>
+      <div class="kpi orange"><div class="label">الاسترجاعات الدفاعية</div><div class="val" id="kpiRecoveries">0</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>الخريطة الحرارية لتحركات اللاعبين</span>
+          <span class="badge badge-blue" id="heatmapSubtitle">كامل الفريق</span>
+        </div>
+        <div class="pitch-wrap">
+          <canvas id="heatmapPitch" class="pitch-canvas" width="520" height="330"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>اللقطات المهمة مع التوقيت</span>
+          <span style="font-size:0.78rem; color:var(--muted);">انقر للانتقال إلى لحظة الفيديو</span>
+        </div>
+        <div id="eventsList" class="event-list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>تقرير المباراة وإحصائيات اللاعبين</span></div>
+      <p id="reportHeaderText" style="margin-bottom:1rem; font-weight:600; color:var(--muted);"></p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>الرقم</th>
+              <th>اللاعب</th>
+              <th>المركز</th>
+              <th>مجموع اللقطات</th>
+              <th>تمريرات</th>
+              <th>تسديدات / أهداف</th>
+              <th>استرجاعات</th>
+            </tr>
+          </thead>
+          <tbody id="statsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const DEFAULT_PLAYERS = [
+    { id: 1, name: "أمين بنعلي", number: 1, pos: "حارس مرمى", starter: true },
+    { id: 2, name: "يوسف الإدريسي", number: 2, pos: "مدافع", starter: true },
+    { id: 3, name: "حمزة التازي", number: 4, pos: "مدافع", starter: true },
+    { id: 4, name: "كريم العمراني", number: 5, pos: "مدافع", starter: true },
+    { id: 5, name: "أيوب السلاوي", number: 3, pos: "مدافع", starter: true },
+    { id: 6, name: "وليد المرابط", number: 6, pos: "وسط ميدان", starter: true },
+    { id: 7, name: "سفيان البقالي", number: 8, pos: "وسط ميدان", starter: true },
+    { id: 8, name: "أنس الراجي", number: 10, pos: "وسط ميدان", starter: true },
+    { id: 9, name: "مهدي الناصري", number: 7, pos: "مهاجم", starter: true },
+    { id: 10, name: "عمر الحسني", number: 11, pos: "مهاجم", starter: true },
+    { id: 11, name: "زكرياء الفاسي", number: 9, pos: "مهاجم", starter: true },
+    { id: 12, name: "ياسين بركة", number: 12, pos: "حارس مرمى", starter: false },
+    { id: 13, name: "رضا الكتاني", number: 14, pos: "وسط ميدان", starter: false }
+  ];
+
+  let players = JSON.parse(localStorage.getItem('asa_players')) || DEFAULT_PLAYERS;
+  let events = JSON.parse(localStorage.getItem('asa_events')) || [];
+  let selectedPlayerId = null;
+
+  function saveState() {
+    localStorage.setItem('asa_players', JSON.stringify(players));
+    localStorage.setItem('asa_events', JSON.stringify(events));
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      const id = btn.dataset.tab;
+      document.getElementById(id).classList.add('active');
+      if (id === 'video') { renderLineup(); drawPitch(document.getElementById('inputPitch')); }
+      if (id === 'results') { renderResults(); }
+    });
+  });
+
+  // Players CRUD
+  const playerForm = document.getElementById('playerForm');
+  playerForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const editId = document.getElementById('editPlayerId').value;
+    const name = document.getElementById('playerName').value.trim();
+    const number = parseInt(document.getElementById('playerNumber').value);
+    const pos = document.getElementById('playerPosition').value;
+
+    if (editId) {
+      const idx = players.findIndex(p => p.id == editId);
+      if (idx > -1) players[idx] = { ...players[idx], name, number, pos };
+      document.getElementById('editPlayerId').value = '';
+      document.getElementById('savePlayerBtn').textContent = '+ إضافة اللاعب';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    } else {
+      const startersCount = players.filter(p => p.starter).length;
+      players.push({ id: Date.now(), name, number, pos, starter: startersCount < 11 });
+    }
+    playerForm.reset();
+    saveState();
+    renderPlayers();
+  });
+
+  document.getElementById('cancelEditBtn').addEventListener('click', () => {
+    playerForm.reset();
+    document.getElementById('editPlayerId').value = '';
+    document.getElementById('savePlayerBtn').textContent = '+ إضافة اللاعب';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+  });
+
+  function toggleStarter(id) {
+    const p = players.find(x => x.id === id);
+    if (!p) return;
+    if (!p.starter && players.filter(x => x.starter).length >= 11) {
+      alert('لقد قمت باختيار 11 لاعباً أساسياً بالفعل. قم بإلغاء اختيار لاعب آخر أولاً.');
+      return;
+    }
+    p.starter = !p.starter;
+    saveState();
+    renderPlayers();
+  }
+
+  function editPlayer(id) {
+    const p = players.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('editPlayerId').value = p.id;
+    document.getElementById('playerName').value = p.name;
+    document.getElementById('playerNumber').value = p.number;
+    document.getElementById('playerPosition').value = p.pos;
+    document.getElementById('savePlayerBtn').textContent = '💾 حفظ التعديل';
+    document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+  }
+
+  function deletePlayer(id) {
+    if (!confirm('هل تريد حذف هذا اللاعب من اللائحة؟')) return;
+    players = players.filter(p => p.id !== id);
+    saveState();
+    renderPlayers();
+  }
+
+  function renderPlayers() {
+    const tbody = document.getElementById('playersTableBody');
+    const starters = players.filter(p => p.starter).length;
+    document.getElementById('selectedCountBadge').textContent = `الأساسيون: ${starters} / 11`;
+    document.getElementById('totalPlayersBadge').textContent = `المجموع: ${players.length}`;
+
+    tbody.innerHTML = players
+      .sort((a,b) => a.number - b.number)
+      .map(p => `
+        <tr>
+          <td><input type="checkbox" ${p.starter ? 'checked' : ''} onchange="toggleStarter(${p.id})" style="width:18px;height:18px;cursor:pointer;" /></td>
+          <td><span class="badge badge-blue">#${p.number}</span></td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.pos}</td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="editPlayer(${p.id})">تعديل</button>
+            <button class="btn btn-accent btn-sm" onclick="deletePlayer(${p.id})">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+  }
+
+  // Video Controls
+  const video = document.getElementById('matchVideo');
+  document.getElementById('videoInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) {
+      video.src = URL.createObjectURL(file);
+    }
+  });
+
+  function formatTime(sec) {
+    if (!sec || isNaN(sec)) return '00:00';
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = Math.floor(sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  video.addEventListener('timeupdate', () => {
+    document.getElementById('currentTimeDisplay').textContent = formatTime(video.currentTime);
+  });
+
+  function togglePlay() { video.paused ? video.play() : video.pause(); }
+  function seekVideo(sec) { video.currentTime = Math.max(0, video.currentTime + sec); }
+  function changeSpeed(rate) { video.playbackRate = parseFloat(rate); }
+
+  function renderLineup() {
+    const container = document.getElementById('activeLineupContainer');
+    const starters = players.filter(p => p.starter);
+    if (!selectedPlayerId && starters.length) selectedPlayerId = starters[0].id;
+    container.innerHTML = starters.map(p => `
+      <div class="player-chip ${p.id === selectedPlayerId ? 'selected' : ''}" onclick="selectActivePlayer(${p.id})">
+        <span class="num">${p.number}</span>
+        <span class="name">${p.name}</span>
+      </div>
+    `).join('');
+  }
+
+  function selectActivePlayer(id) {
+    selectedPlayerId = id;
+    renderLineup();
+  }
+
+  // Pitch Drawing
+  function drawPitch(canvas) {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Grass stripes
+    const stripes = 10;
+    for (let i = 0; i < stripes; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#1b8a42' : '#167a39';
+      ctx.fillRect((w / stripes) * i, 0, w / stripes + 1, h);
+    }
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(12, 12, w - 24, h - 24);
+    ctx.beginPath();
+    ctx.moveTo(w / 2, 12);
+    ctx.lineTo(w / 2, h - 12);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, 42, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Penalty boxes
+    ctx.strokeRect(12, h / 2 - 75, 72, 150);
+    ctx.strokeRect(w - 84, h / 2 - 75, 72, 150);
+    ctx.strokeRect(12, h / 2 - 36, 26, 72);
+    ctx.strokeRect(w - 38, h / 2 - 36, 26, 72);
+  }
+
+  // Register event on click
+  const inputPitch = document.getElementById('inputPitch');
+  inputPitch.addEventListener('click', e => {
+    const starters = players.filter(p => p.starter);
+    if (!starters.length) {
+      alert('المرجو اختيار اللاعبين الأساسيين في قسم اللاعبين أولاً.');
+      return;
+    }
+    const p = players.find(x => x.id === selectedPlayerId) || starters[0];
+    const rect = inputPitch.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    const type = document.getElementById('eventType').value;
+    const note = document.getElementById('eventNote').value.trim();
+    const time = Math.floor(video.currentTime || 0);
+
+    events.push({
+      id: Date.now(),
+      playerId: p.id,
+      playerName: p.name,
+      playerNum: p.number,
+      type,
+      note,
+      time,
+      x,
+      y
+    });
+    saveState();
+
+    drawPitch(inputPitch);
+    const ctx = inputPitch.getContext('2d');
+    ctx.beginPath();
+    ctx.arc(x * inputPitch.width, y * inputPitch.height, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#e11d48';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    document.getElementById('eventNote').value = '';
+    document.getElementById('lastLoggedMsg').textContent = `✅ تم تسجيل "${type}" لـ ${p.name} (#${p.number}) عند ${formatTime(time)}`;
+  });
+
+  // Results & Heatmap
+  function renderResults() {
+    const filterSelect = document.getElementById('heatmapFilter');
+    const currentFilter = filterSelect.value;
+    filterSelect.innerHTML = `<option value="ALL">جميع لاعبي أتلتيك سلا</option>` +
+      players.map(p => `<option value="${p.id}" ${currentFilter == p.id ? 'selected' : ''}>#${p.number} ${p.name}</option>`).join('');
+
+    const filtered = currentFilter === 'ALL' ? events : events.filter(ev => ev.playerId == currentFilter);
+    document.getElementById('heatmapSubtitle').textContent = currentFilter === 'ALL' ? 'كامل الفريق' : filterSelect.options[filterSelect.selectedIndex]?.text || '';
+
+    // KPIs
+    document.getElementById('kpiTotal').textContent = events.length;
+    document.getElementById('kpiPasses').textContent = events.filter(e => e.type.includes('تمريرة')).length;
+    document.getElementById('kpiShots').textContent = events.filter(e => e.type === 'تسديدة' || e.type === 'هدف').length;
+    document.getElementById('kpiRecoveries').textContent = events.filter(e => e.type === 'استرجاع كرة').length;
+
+    // Heatmap
+    const hmCanvas = document.getElementById('heatmapPitch');
+    drawPitch(hmCanvas);
+    const ctx = hmCanvas.getContext('2d');
+    filtered.forEach(ev => {
+      const cx = ev.x * hmCanvas.width;
+      const cy = ev.y * hmCanvas.height;
+      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 38);
+      grad.addColorStop(0, 'rgba(225, 29, 72, 0.72)');
+      grad.addColorStop(0.5, 'rgba(245, 158, 11, 0.35)');
+      grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Events list
+    const list = document.getElementById('eventsList');
+    if (!filtered.length) {
+      list.innerHTML = `<p style="padding:1rem; color:var(--muted); text-align:center;">لا توجد لقطات مسجلة بعد. انتقل إلى قسم "تحليل الفيديو" وانقر على الملعب.</p>`;
+    } else {
+      list.innerHTML = [...filtered].reverse().map(ev => `
+        <div class="event-item" onclick="jumpToEvent(${ev.time})">
+          <div>
+            <strong>#${ev.playerNum} ${ev.playerName}</strong> — <span class="badge badge-red">${ev.type}</span>
+            ${ev.note ? `<div style="font-size:0.78rem; color:var(--muted);">${ev.note}</div>` : ''}
+          </div>
+          <span class="time-pill">${formatTime(ev.time)}</span>
+        </div>
+      `).join('');
+    }
+
+    // Report header & table
+    const opp = document.getElementById('matchOpponent').value || 'منافس غير محدد';
+    const dt = document.getElementById('matchDate').value || new Date().toISOString().slice(0,10);
+    const score = document.getElementById('matchScore').value || '-';
+    document.getElementById('reportHeaderText').textContent = `أتلتيك سلا الرياضية ضد ${opp} | التاريخ: ${dt} | النتيجة: ${score}`;
+
+    const statsBody = document.getElementById('statsTableBody');
+    statsBody.innerHTML = players.filter(p => p.starter || events.some(e => e.playerId === p.id)).map(p => {
+      const pe = events.filter(e => e.playerId === p.id);
+      return `
+        <tr>
+          <td>#${p.number}</td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.pos}</td>
+          <td>${pe.length}</td>
+          <td>${pe.filter(e => e.type.includes('تمريرة')).length}</td>
+          <td>${pe.filter(e => e.type === 'تسديدة' || e.type === 'هدف').length}</td>
+          <td>${pe.filter(e => e.type === 'استرجاع كرة').length}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function jumpToEvent(sec) {
+    document.querySelector('.tab-btn[data-tab="video"]').click();
+    video.currentTime = sec;
+    video.play().catch(()=>{});
+  }
+
+  function clearEvents() {
+    if (!confirm('هل تريد مسح جميع التحليلات واللقطات لهذه المباراة؟')) return;
+    events = [];
+    saveState();
+    renderResults();
+  }
+
+  function exportCSV() {
+    const headers = ['الوقت', 'رقم اللاعب', 'اسم اللاعب', 'الحدث', 'ملاحظة', 'X', 'Y'];
+    const rows = events.map(e => [formatTime(e.time), e.playerNum, e.playerName, e.type, e.note || '', e.x.toFixed(2), e.y.toFixed(2)]);
+    const csv = '﻿' + [headers, ...rows].map(r => r.join(',')).join('
+');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'athletic_sale_analytics.csv';
+    a.click();
+  }
+
+  // Init
+  renderPlayers();
+  drawPitch(document.getElementById('inputPitch'));
+  drawPitch(document.getElementById('heatmapPitch'));
+</script>
+</body>
+</html>
